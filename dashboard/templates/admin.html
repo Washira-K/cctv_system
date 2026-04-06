@@ -19,7 +19,7 @@
         <a href="admin.html">Users</a>
         <a href="admin.html">Settings</a>
       </nav>
-      <a class="btn btn-danger sidebar-logout" href="index.html">Logout</a>
+      <a class="btn btn-danger sidebar-logout" href="{%url 'log_out' %}">Logout</a>
     </aside>
 
     <main class="dashboard-content">
@@ -72,15 +72,15 @@
       </section>
 
       <section class="dashboard-section">
-        <h2>Recent Events</h2>
-        {% if alerts %}
+        <h2>Recent Reports</h2>
+        {% if reports %}
           <ul class="event-list">
-            {% for alert in alerts %}
-              <li>{{ alert.message}}</li>            
+            {% for report in reports%}
+              <li>{{ report.summary}}</li>            
             {% endfor %}
           </ul> 
         {% else %}
-          <p>No Events</p>
+          <p>No Reports</p>
         {% endif %}
       </section>
 

@@ -1,24 +1,26 @@
 from django.shortcuts import render,redirect
-from django.contrib.auth import authenticate, login as auth_login
+from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import StreamingHttpResponse
 import cv2
+import threading
+
 
 from .models import Camera, Video,Report, Alert
 from .forms import VideoUploadForm
 from .ai_module import analyze_video
-from .utils import admin_required,officer_required
+from .utils import admin_required,officer_required,process_video, alert_message
 
-# REST Framework imports
-# from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework_simplejwt.tokens import RefreshToken
 
 import time
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model 
+from django.utils import timezone
 
+
+
+#GENERATING PERIODIC SUMMARY AFTER 3 MINUTES
+#It also deletes Alert Entries from the database after processing
 
 
 # LOGIN 
@@ -56,7 +58,7 @@ def admin_dashboard(request):
     return render(request,'admin.html',{
         'users' : User.objects.all(),
         'cameras' : Camera.objects.all(),
-        'reports' : Report.objects.all(),
+        'reports' : Report.objects.order_by('-created_at')[:5],#Only renders the latest 5 reports to the admin
         'videos' : Video.objects.all(),
         'alerts' : Alert.objects.all(),
         'form' : form     
@@ -67,9 +69,9 @@ def admin_dashboard(request):
 @login_required
 @officer_required
 def officer_dashboard(request):
-    return render(request,'officer_dashboard.html',{
+    return render(request,'officer.html',{
         'cameras' : Camera.objects.all(),
-        'alerts' : Alert.objects.all(),
+        'alerts' : Alert.objects.order_by('-timestamp')[:5],#Only renders the latest 5 alerts to the officer
         'reports' : Report.objects.all(),
         
     }) 
@@ -81,46 +83,19 @@ def officer_dashboard(request):
 def upload_video(request):
     
     form = VideoUploadForm(request.POST or None, request.FILES or None)
-    
+    upload_time = timezone.now()
     if form.is_valid():
         video = form.save(commit=False)
         video.uploaded_by = request.user
         video.save()#Saves the Video to the /videos folder as specified by our dbase schema.
         
-        #THE AI PROCESSOR Using our AI models
-    
-        result = analyze_video(video.file.path)
-        
-        #CREATES A NEW REPORT FROM VIDEO UPLOADED
-        Report.objects.create(
-            video = video,
-            generated_by = request.user,
-            summary = result
-        )
-        
+        threading.Thread(target=process_video, args=(video, request.user, upload_time)).start()#Starts the video processing in a separate thread to avoid blocking the main thread (Admin Dashboard)
         return redirect('admin_dashboard')
-    return render(request,'upload.html',{'form':form})
+    return render(request, 'admin.html', {'form': form})
 
-#UPDATING ALERTS AND SENDING ALERTS VIA EMAIL
-def alert_message(msg):
-    User = get_user_model()
-    print("ALERT: ", msg)
-    Alert.objects.create(message = msg)
-     # Autosending the Alert to the admin and the officers
-    
-    emails = User.objects.values_list('email',flat = True)
-    
-    send_mail(
-        subject='SECURITY ALERT',
-        message= msg,
-        from_email= 'wachirakelvin293@gmail.com',
-        recipient_list=list(emails),
-        fail_silently= True
-    )
-    print("EMAIL SENT!!")
 
-#LIVESTREAMING
-#runs when the Admin Dashboard is loaded
+
+#LIVESTREAMING ONLINE FEED
 def generate_frames(camera_id=0):
     # cap = cv2.VideoCapture(ip_url)
     cam= cv2.VideoCapture(camera_id)#My Laptop's webcam
@@ -163,3 +138,7 @@ def video_feed(request, camera_id):
         generate_frames(),
         content_type = 'multipart/x-mixed-replace; boundary=frame'
     )
+    
+def user_logout(request):
+    logout(request)
+    return redirect('login')

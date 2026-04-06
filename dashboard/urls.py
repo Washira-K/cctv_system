@@ -9,4 +9,5 @@ urlpatterns = [
     path('officer-dashboard/', views.officer_dashboard, name='officer_dashboard'),#Sees the Lives Streams and the Alerts only 
     path('upload/', views.upload_video, name='upload'),#Embedded in the admin's page to upload a video.
     path('video/<int:camera_id>/', views.video_feed, name='video_feed'),#embedded in the admins page to load livestream
+    path('logout/', views.user_logout, name='log_out')#logs out the current user
 ] 

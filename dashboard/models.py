@@ -31,10 +31,12 @@ class Alert(models.Model):
     )
     message = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
+    processed = models.BooleanField(default=False)
+    video = models.ForeignKey(Video, null=True, blank=True, on_delete=models.CASCADE) #Allows us to link an alert to a specific video.
     # camera = models.ForeignKey(Camera,on_delete= models.CASCADE)# used only when we shall be using ipwebcam
 
 class Report(models.Model):
-    video = models.ForeignKey(Video,on_delete=models.CASCADE)
+    video = models.ForeignKey(Video,on_delete=models.SET_NULL, null=True, blank=True)# nullity is for the sake of reports generated from the streaming cameras without video uploads
     generated_by = models.ForeignKey(User,on_delete=models.CASCADE)
     summary = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

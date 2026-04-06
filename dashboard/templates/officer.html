@@ -1,10 +1,11 @@
-﻿<!DOCTYPE html>
+﻿{% load  static %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CCTV AI Security System - Officer Dashboard</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="{% static "dashboard/css/styles.css"%}">
 </head>
 <body>
   <div class="dashboard-page">
@@ -15,7 +16,7 @@
         <a href="officer.html">Live Feed</a>
         <a href="officer.html">Playback</a>
       </nav>
-      <a class="btn btn-danger sidebar-logout" href="index.html">Logout</a>
+      <a class="btn btn-danger sidebar-logout" href="{% url 'log_out' %}">Logout</a>
     </aside>
 
     <main class="dashboard-content">
@@ -40,18 +41,32 @@
         </div>
       </section>
 
+      <section class="dashboard-section">
+        <h2>Recent Alerts</h2>
+        {% if alerts%}
+          <ul class="event-list">
+            {% for alert in alerts%}
+              <li>{{ alert.message}}</li>            
+            {% endfor %}
+          </ul> 
+        {% else %}
+          <p>No Alerts</p>
+        {% endif %}
+      </section>
+
+
       <section class="dashboard-grid">
         <article class="stat-card">
           {%if cameras%}
             <h2>{{ cameras|length|default:0 }}</h2>
-          {%else%}
+          {%endif%}
           <p>Assigned Cameras</p>
         </article>
 
         <article class="stat-card">
           {%if alerts%}
             <h2>{{ alerts|length|default:0 }}</h2> 
-          {%else%}
+          {%endif%}
           <p>Active Alerts</p>
         </article>
 
@@ -67,6 +82,7 @@
           <p>Backend Status</p>
         </article>
       </section>
+      
 
       
     </main>
