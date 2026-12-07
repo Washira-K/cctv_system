@@ -17,8 +17,6 @@ An AI-powered CCTV surveillance system designed to improve airport security thro
 - DeepSORT
 - HTML, CSS and JavaScript
 
-## Project Team
-**Team Scorpions**
 
 ## Purpose
 To enhance airport surveillance by combining artificial intelligence with explainable security alerts, supporting faster and more informed security decisions.
