@@ -1,7 +1,9 @@
 import time
+
 from django.utils import timezone
 from .models import Alert, Report
 from django.contrib.auth import get_user_model
+from playsound import playsound
 
 #FOR AUTOMATIC REPORT GENERATION OF FRAMES FROM ONLINE FEED
 #IT RUNS AUTOMATICALLY VIA THREADING
@@ -50,11 +52,12 @@ def generate_periodic_summary():
                     summary =summary_text
                 )
                 print("ONLINE FEED SUMMARY GENERATED!!")
+                playsound('dashboard/sounds/alert_sound.mp3')#Plays an alert sound when a summary is generated
             
             
             #Delete Processed alerts
             alerts_to_process.update(processed = True) # Marks the alerts as processed instead of deleting them, so we can keep a historical record of all alerts in the database.
-            Alert.objects.filter(processed = True).delete()# This is for testing purposes to clear the database of alerts after processing. In production, we might want to keep them for historical analysis.
+            # Alert.objects.filter(processed = True).delete()# This is for testing purposes to clear the database of alerts after processing. In production, we might want to keep them for historical analysis.
         
         
         time.sleep(180) # Sleep for 3 minutes before generating the next summary report 
@@ -92,6 +95,8 @@ def generate_video_summary(video,upload_time):
     
     if jumper:
         print("OFFLINE VIDEO SUMMARY COMPLETED!!")
+        playsound('dashboard/sounds/alert_sound.mp3')#Plays an alert sound when a summary is generated
+
         return summary_text
     
     return None

@@ -12,15 +12,15 @@
     <aside class="sidebar">
       <div class="sidebar-brand">🎥 CCTV AI System</div>
       <nav class="sidebar-nav">
-        <a href="officer.html">Dashboard</a>
-        <a href="officer.html">Live Feed</a>
-        <a href="officer.html">Playback</a>
+        <a href="#dashboard-grid">Dashboard</a>
+        <a href="#live-feed-section">Live Feed</a>
+        <a href="#alerts-section">Alerts</a>
       </nav>
       <a class="btn btn-danger sidebar-logout" href="{% url 'log_out' %}">Logout</a>
     </aside>
 
     <main class="dashboard-content">
-      <header class="dashboard-header">
+      <header class="dashboard-header" id="video-upload-section">
         <div>
           <h1>Officer Dashboard</h1>
           <p>Monitor assigned cameras and review recent activity.</p>
@@ -34,28 +34,32 @@
         </div>
       </header>
 
-      <section class="dashboard-section">
+      <section class="live-feed-section">
         <h2>Live Feed</h2>
         <div class="placeholder-box">
-           <img src="{% url 'video_feed' 0 %}" alt="Live camera feed">
+           <img src="{% url 'video_feed' 2 %}" alt="Live camera feed">
         </div>
       </section>
 
-      <section class="dashboard-section">
+      <!-- 5 Most Recent Recent Alerts) -->
+      <section class="alerts-section" id="alerts-section">
         <h2>Recent Alerts</h2>
-        {% if alerts%}
-          <ul class="event-list">
-            {% for alert in alerts%}
-              <li>{{ alert.message}}</li>            
+        <div class="recent-alerts-list">
+          {% if alerts %}
+            {% for alert in alerts|slice:":5" %}
+              <div class="alert-item" style="padding: 10px; margin-bottom: 8px; background: #050e0e; border-left: 4px solid #dc3545; border-radius: 4px;">
+                <p style="margin: 0;">{{ alert.message }}</p>
+                <small class="text-muted">Alert #{{ alert.id }}</small>
+              </div>
             {% endfor %}
-          </ul> 
-        {% else %}
-          <p>No Alerts</p>
-        {% endif %}
+          {% else %}
+            <p class="text-muted">No alerts recorded.</p>
+          {% endif %}
+        </div>
       </section>
 
 
-      <section class="dashboard-grid">
+      <section class="dashboard-grid" id="dashboard-grid">
         <article class="stat-card">
           {%if cameras%}
             <h2>{{ cameras|length|default:0 }}</h2>
@@ -81,26 +85,7 @@
           <h2>Online</h2>
           <p>Backend Status</p>
         </article>
-      </section>
-      
-
-      <!--ADDED: Recent Alerts (5 Most Recent) -->
-      <section class="dashboard-section">
-        <h2>Recent Alerts</h2>
-        <div class="recent-alerts-list">
-          {% if alerts %}
-            {% for alert in alerts|slice:":5" %}
-              <div class="alert-item" style="padding: 10px; margin-bottom: 8px; background: #f8f9fa; border-left: 4px solid #dc3545; border-radius: 4px;">
-                <p style="margin: 0;">{{ alert.message }}</p>
-                <small class="text-muted">Alert #{{ alert.id }}</small>
-              </div>
-            {% endfor %}
-          {% else %}
-            <p class="text-muted">No alerts recorded.</p>
-          {% endif %}
-        </div>
-      </section>
-    
+      </section> 
       
     </main>
   </div>

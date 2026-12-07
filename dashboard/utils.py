@@ -10,6 +10,7 @@ from .ai_module import analyze_video
 
 
 User = get_user_model()
+DEFAULT_CAMERA_ID = 0 # for offline video processing
 
 #This one ensures the logged person in an admin
 def admin_required(view_func):
@@ -51,7 +52,7 @@ def process_video(video, user,upload_time):
             if not ret:
                 break #Stops the reading when the video is over
             
-            alerts = analyze_video(frame)
+            alerts = analyze_video(frame, camera_id=DEFAULT_CAMERA_ID)
             current_time = time.time()
             
             if alerts and current_time-last_alert_time > AlertCoolDown:

@@ -37,9 +37,10 @@ class Alert(models.Model):
 
 
 class Report(models.Model):
-    video = models.ForeignKey(Video,on_delete=models.SET_NULL, null=True, blank=True)# nullity is for the sake of reports generated from the streaming cameras without video uploads
+    video = models.ForeignKey(Video,on_delete=models.CASCADE, null=True, blank=True)# nullity is for the sake of reports generated from the streaming cameras without video uploads
     generated_by = models.ForeignKey(User,on_delete=models.CASCADE)
     summary = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 

@@ -7,7 +7,7 @@ from .models import Alert
 
 import math
 
-CAMERA_RESTRICTED_ZONE = {0:(0,0,320,480)}
+CAMERA_RESTRICTED_ZONE = {0:(0,0,320,240),2:(0,0,1000,1000)}
 
 MAX_TIME = 5 #Suspicion alerts go off after 5 seconds
 
@@ -15,17 +15,24 @@ MAX_TIME = 5 #Suspicion alerts go off after 5 seconds
 human_loitering_time = {}
 bag_last_unattended_time = {}
 
-def is_inside_zone(camera_id, x,y):
-    x1,y1,x2,y2 = CAMERA_RESTRICTED_ZONE[camera_id]# 0,0,640,480
+def is_inside_zone(camera_id,x,y):
+    camera_id = int(camera_id)
+
+    zone = CAMERA_RESTRICTED_ZONE.get(camera_id)# 0,0,640,480
+    if not zone:
+        return False
     
+    x1,y1,x2,y2 = zone
+
     test = x1<=x<=x2 and y1<=y<=y2
     return test
 
 
 model=YOLO("yolov8n.pt")#detects OBJECTS from the frames
-tracker = DeepSort(max_age = 10, n_init=0.3, max_cosine_distance=0.2)#The system remembers a given object for the next 30 frames even if it disappears briefly
+tracker = DeepSort(max_age = 30, n_init=0.3, max_cosine_distance=0.2)#The system remembers a given object for the next 30 frames even if it disappears briefly
 
-def analyze_video(frame, camera_id = 0):
+def analyze_video(frame, camera_id):
+    camera_id = int(camera_id)
     detectedObjects = []
     results = model(frame)
     
@@ -36,7 +43,7 @@ def analyze_video(frame, camera_id = 0):
             
             #HUMAN=0 and BAGS=24-28=> cls value
             
-            if class_id in [0,24,26,28] and conf_score>0.7:#only persons and Bags Added to DetectedObjects
+            if class_id in [0,24,26,28] and conf_score>0.67:#only persons and Bags Added to DetectedObjects
                 width, height = x2-x1,y2-y1
                 detectedObjects.append(([x1,y1,width,height], float(conf_score),class_id))
                 #To work with minimum number of tracked objects
@@ -120,9 +127,12 @@ def analyze_video(frame, camera_id = 0):
         cv2.putText(frame, label,(l,t-10), cv2.FONT_HERSHEY_COMPLEX,0.6,color,2)#The string sits on top without overlapping the top edge
         
     #Drawing the Restricted Zone
-    x1,y1,x2,y2 = CAMERA_RESTRICTED_ZONE[camera_id]
-    cv2.rectangle(frame, (x1,y1),(x2,y2),(255,0,0),2)
-    cv2.putText(frame,"Restricted Area!",(x1,y1-10),cv2.FONT_HERSHEY_SIMPLEX, 0.6,(255,0,0),2)
-    
+    zone = CAMERA_RESTRICTED_ZONE.get(camera_id)
+    if zone:
+        x1,y1,x2,y2 = zone
+        cv2.rectangle(frame, (x1,y1),(x2,y2),(255,0,0),2)
+        cv2.putText(frame,"Restricted Area!",(x1,y1-10),cv2.FONT_HERSHEY_SIMPLEX, 0.6,(255,0,0),2)
+    else:
+        print(f"No restricted zone for camera {camera_id}")
     
     return alerts

@@ -96,9 +96,10 @@ def upload_video(request):
 
 
 #LIVESTREAMING ONLINE FEED
-def generate_frames(camera_id=0):
-    # cap = cv2.VideoCapture(ip_url)
-    cam= cv2.VideoCapture(camera_id)#My Laptop's webcam
+def generate_frames(camera_id):
+    camera = Camera.objects.get(id = camera_id)
+    url = camera.ip_address
+    cam= cv2.VideoCapture(url)#Phone IP
     
     if not cam.isOpened():
         print("Camera not opening")
@@ -135,7 +136,7 @@ def video_feed(request, camera_id):
     
     #This loads the videos in frames.
     return StreamingHttpResponse(
-        generate_frames(),
+        generate_frames(camera_id),
         content_type = 'multipart/x-mixed-replace; boundary=frame'
     )
     

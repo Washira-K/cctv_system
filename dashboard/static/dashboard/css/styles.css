@@ -125,6 +125,7 @@ svg {
 }
 
 .login-logo {
+  margin: 0 auto;
   width: 64px;
   height: 64px;
   display: grid;
@@ -425,4 +426,25 @@ svg {
   .btn {
     width: 100%;
   }
+  
+  /* Our Drop Down Reports Section */
+.report-item {
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.report-summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #333;
+}
+
+.report-content-dropdown{
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 3px solid #007bff;
+}
+  
 }

@@ -14,6 +14,9 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import os
 
+from dotenv import load_dotenv
+load_dotenv()
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -33,7 +36,7 @@ SECRET_KEY = 'django-insecure-fhn)g%z6*^9696e^76v-dxp7i!zj7t2%4lqxeybxilnm(q@nzh
 DEBUG = True
 
 
-ALLOWED_HOSTS = ['localhost','127.0.0.1', '10.251.83.27']
+ALLOWED_HOSTS = ['localhost','127.0.0.1', '10.18.0.250']
 
 
 # Application definition
@@ -89,11 +92,11 @@ WSGI_APPLICATION = 'cctv_system.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME':'cctv_system',
-        'USER':'root',
-        'PASSWORD': 'Washira@123!',
-        'HOST':'localhost',
-        'PORT': '3306'
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST'),
+        'PORT': os.getenv('DB_PORT'),
     }
 }
 
